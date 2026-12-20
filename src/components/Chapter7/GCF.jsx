@@ -1,13 +1,10 @@
-import { ComputeEngine } from "@cortex-js/compute-engine";
+
 import { useState } from "react";
 import { MathDisplay } from "../MathDisplay.jsx";
 import { MathInput } from "../MathInput.jsx";
-
-const ce = new ComputeEngine();
-const letters = "abcdfghjklmnopqrstuvwxyzABCDFGHJKLMNOPQRSTUVWXYZ"; //no e or i to advoid conflics with compute-engine
-for (const letter of letters) {
-  ce.declare(letter, "real");
-}
+import { findGCF, formatTerm } from "../../utility/mathhelpers.jsx";
+import { randomNumber, randomChoices, randomChance, letters } from "../../utility/randomGenerators.js";
+import { validateAnswer } from "../../utility/answerValidation.js";
 
 
 
@@ -32,53 +29,29 @@ export function GCF() {
   const [hintLevel, setHintLevel] = useState(3);
   const [showSolution, setShowSolution] = useState(false);
 
-  //step one find GCF
-  function findGCF(a, b) {
-    // takes to random numbers
-    while (b !== 0) {
-      // checks if b = 0
-      const remainder = a % b;
-      a = b;
-      b = remainder;
-    }
-    return a;
-  }
-  // helper to formate exponents to look pritty
-  function formatTerm(number, letter, exponent) {
-    if (exponent === 0) {
-      return `${number}`;
-    }
-
-    const coefficient = number === 1 ? "" : number;
-    const power = exponent === 1 ? "" : "^" + exponent;
-
-    return `${coefficient}${letter}${power}`;
-  }
   // This is the meat and potatos generates a math ?
   function generateQuestion() {
     const gcfOneChance = 20; // Generates the chance of the gcf being 1
-    const isGcfOne = Math.random() * 100 < gcfOneChance; // takes the percent * by a random num between 0 and 1
+    const isGcfOne = randomChance(gcfOneChance); // takes the percent * by a random num between 0 and 1
 
-    
-    const letter = letters[Math.floor(Math.random() * letters.length)]; //first takes a random num between 0 and 1 * by letters .length and rounds down
+    const letter = randomChoices(letters); //first takes a random num between 0 and 1 * by letters .length and rounds down
 
     let numb1;
     let numb2;
 
     do {
-      numb1 = Math.floor(Math.random() * 100) + 1; //random num between 0 1 * 100 rounds down +1
-      numb2 = Math.floor(Math.random() * 100) + 1; //random num between 0 1 * 100 rounds down +1
+      numb1 = randomNumber(1, 100); //random num between 0 1 * 100 rounds down +1
+      numb2 = randomNumber(1, 100); //random num between 0 1 * 100 rounds down +1
     } while ((findGCF(numb1, numb2) === 1) !== isGcfOne);
 
-    const exp1 = Math.floor(Math.random() * 5) + 1;
+    const exp1 = randomNumber(1, 5);
     let exp2;
 
     do {
-      exp2 = Math.floor(Math.random() * 5) + 1;
+      exp2 = randomNumber(1, 5);
     } while (exp1 === exp2);
 
-    const operators = "+-";
-    const operator = operators[Math.floor(Math.random() * operators.length)];
+    const operator = randomChoices("+-");
 
     const gcfNumber = findGCF(numb1, numb2);
     const gcfExponent = Math.min(exp1, exp2);
@@ -118,50 +91,11 @@ export function GCF() {
     setShowSolution(false);
   }
 
-  function checkAnswer() {
-    if (answer.trim() === "") {
-      setFeedback("Please enter an answer before submitting.");
-      setFeedbackType("info");
-      return;
-    }
+  function checkAnswer(){
+    const result = validateAnswer(answer, correctAnswer, question);
 
-    const student = ce.parse(answer); //converts a mathematical string into a object
-    console.log("Student Answer:", JSON.stringify(answer));
-    console.log("Expected Answer:", JSON.stringify(correctAnswer));
-    console.log("MathJSON:", JSON.stringify(student.json));
-    console.log("Valid:", student.isValid);
-    console.log("Expected Valid:", ce.parse(correctAnswer).isValid);
-    if (!student.isValid) {
-      setFeedback("Please check your mathematical expression.");
-      setFeedbackType("info");
-      return;
-    }
-
-    const letter = question.match(/[a-zA-Z]/)[0];
-    const wrongCase =
-      letter === letter.toLowerCase()
-        ? letter.toUpperCase()
-        : letter.toLowerCase();
-    if (student.symbols.includes(wrongCase)) {
-      setFeedback(`Check your variable. Use ${letter}, not ${wrongCase}.`);
-      setFeedbackType("info");
-      return;
-    }
-
-    const expected = ce.parse(correctAnswer);
-    const expandedStudent = ce.box(["Expand", student.json]).evaluate();
-    const expandedExpected = ce.box(["Expand", expected.json]).evaluate();
-
-    if (student.isSame(expected)) {
-      setFeedback("Correct!");
-      setFeedbackType("success");
-    } else if (expandedStudent.isSame(expandedExpected)) {
-      setFeedback("Almost there! Try factoring further.");
-      setFeedbackType("warning");
-    } else {
-      setFeedback("Incorrect! Try again.");
-      setFeedbackType("danger");
-    }
+    setFeedback(result.message);
+    setFeedbackType(result.type);
   }
 
   function showHint() {
