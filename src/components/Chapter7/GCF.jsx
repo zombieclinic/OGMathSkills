@@ -126,7 +126,7 @@ export function GCF() {
 
   return (
     <div>
-      <h3>Find the greatest common factor of:</h3>
+      <h3>Factor the expression by taking out the greatest common factor (GCF).:</h3>
 
       <div>
         <MathDisplay formula={question} displayMode={true} />
