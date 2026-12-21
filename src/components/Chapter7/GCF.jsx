@@ -1,34 +1,54 @@
-
-import { useState } from "react";
 import { MathDisplay } from "../MathDisplay.jsx";
 import { MathInput } from "../MathInput.jsx";
 import { findGCF, formatTerm } from "../../utility/mathhelpers.jsx";
-import { randomNumber, randomChoices, randomChance, letters } from "../../utility/randomGenerators.js";
+import {
+  randomNumber,
+  randomChoices,
+  randomChance,
+  letters,
+} from "../../utility/randomGenerators.js";
 import { validateAnswer } from "../../utility/answerValidation.js";
-
-
+import { PracticeControls } from "../PracticeControls.jsx";
+import { Feedback } from "../Feedback.jsx";
+import { Hints } from "../Hints.jsx";
+import { Solution } from "../Solution.jsx";
+import { usePractice } from "../../hooks/usePractice.js";
 
 export function GCF() {
-  const [question, setQuestion] = useState("24x^4+36x^2");
-  const [answer, setAnswer] = useState("12x^2(2x^2+3)");
-  const [correctAnswer, setCorrectAnswer] = useState("12x^2(2x^2+3)");
-  const [feedback, setFeedback] = useState("");
-  const [feedbackType, setFeedbackType] = useState("");
-  const [hints, setHints] = useState([
-    "Find the greatest common factor of 24 and 36.",
-    "Find the smallest exponent between 4 and 2.",
-    <div>
-      Divide both terms by the GCF, which is <MathDisplay formula="12x^2" />.
-      <MathDisplay
-        formula={String.raw`12x^2\left(\frac{24x^4}{12x^2}+\frac{36x^2}{12x^2}\right)`}
-        displayMode={true}
-      />
-    </div>,
-  ]);
-
-  const [hintLevel, setHintLevel] = useState(3);
-  const [showSolution, setShowSolution] = useState(false);
-
+  const {
+    question,
+    setQuestion,
+    answer,
+    setAnswer,
+    correctAnswer,
+    setCorrectAnswer,
+    feedback,
+    setFeedback,
+    feedbackType,
+    setFeedbackType,
+    hints,
+    setHints,
+    hintLevel,
+    setHintLevel,
+    showSolution,
+    setShowSolution,
+  } = usePractice({
+    initialQuestion: "24x^4+36x^2",
+    initialAnswer: "12x^2(2x^2+3)",
+    initialCorrectAnswer: "12x^2(2x^2+3)",
+    initialHintLevel: 3,
+    initialHints: [
+      "Find the greatest common factor of 24 and 36.",
+      "Find the smallest exponent between 4 and 2.",
+      <div>
+        Divide both terms by the GCF, which is <MathDisplay formula="12x^2" />.
+        <MathDisplay
+          formula={String.raw`12x^2\left(\frac{24x^4}{12x^2}+\frac{36x^2}{12x^2}\right)`}
+          displayMode={true}
+        />
+      </div>,
+    ],
+  });
   // This is the meat and potatos generates a math ?
   function generateQuestion() {
     const gcfOneChance = 20; // Generates the chance of the gcf being 1
@@ -91,7 +111,7 @@ export function GCF() {
     setShowSolution(false);
   }
 
-  function checkAnswer(){
+  function checkAnswer() {
     const result = validateAnswer(answer, correctAnswer, question);
 
     setFeedback(result.message);
@@ -123,53 +143,15 @@ export function GCF() {
 
             <MathInput value={answer} onChange={setAnswer} />
           </div>
-          {feedback && (
-            <div className={`alert alert-${feedbackType}`} role="alert">
-              {feedback}
-            </div>
-          )}
-          {hints.slice(0, hintLevel).map((hint, index) => (
-            <div key={index}>
-              Hint {index + 1}: {hint}
-            </div>
-          ))}
-          {showSolution && (
-            <div>
-              <strong>Correct Answer:</strong>
-              <MathDisplay formula={correctAnswer} displayMode={true} />
-            </div>
-          )}
-          <div
-            className="d-flex flex-wrap gap-2"
-            role="group"
-            aria-label="Practice controls"
-          >
-            <button type="submit" className="btn btn-primary">
-              Submit
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={generateQuestion}
-            >
-              New Problem
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={showHint}
-              disabled={hintLevel >= hints.length}
-            >
-              Hint
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setShowSolution(true)}
-            >
-              Show Answer
-            </button>
-          </div>
+          <Feedback feedback={feedback} feedbackType={feedbackType} />
+          <Hints hints={hints} hintLevel={hintLevel} />
+          <Solution showSolution={showSolution} correctAnswer={correctAnswer} />
+          <PracticeControls
+            onNewProblem={generateQuestion}
+            onHint={showHint}
+            onShowAnswer={() => setShowSolution(true)}
+            hintsDisabled={hintLevel >= hints.length}
+          />
         </form>
       </div>
     </div>
