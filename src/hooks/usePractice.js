@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateAnswer } from "../utility/answerValidation.js";
 
 export function usePractice({
   initialQuestion = "",
@@ -23,6 +24,27 @@ export function usePractice({
   // Solution state
   const [showSolution, setShowSolution] = useState(false);
 
+  function checkAnswer() {
+    const result = validateAnswer(answer, correctAnswer, question);
+
+    setFeedback(result.message);
+    setFeedbackType(result.type);
+  }
+
+  function showHint() {
+    if (hintLevel < hints.length) {
+      setHintLevel(hintLevel + 1);
+    }
+  }
+
+  function resetPractice() {
+    setAnswer("");
+    setFeedback("");
+    setFeedbackType("");
+    setHintLevel(0);
+    setShowSolution(false);
+  }
+
   return {
     question,
     setQuestion,
@@ -40,5 +62,8 @@ export function usePractice({
     setHintLevel,
     showSolution,
     setShowSolution,
+    checkAnswer,
+    showHint,
+    resetPractice,
   };
 }

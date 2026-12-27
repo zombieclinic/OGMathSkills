@@ -1,17 +1,13 @@
 import { MathDisplay } from "../MathDisplay.jsx";
-import { MathInput } from "../MathInput.jsx";
 import { findGCF, formatTerm } from "../../utility/mathhelpers.jsx";
+import { PracticeLayout } from "../PracticeLayout.jsx";
 import {
   randomNumber,
   randomChoices,
   randomChance,
   letters,
 } from "../../utility/randomGenerators.js";
-import { validateAnswer } from "../../utility/answerValidation.js";
-import { PracticeControls } from "../PracticeControls.jsx";
-import { Feedback } from "../Feedback.jsx";
-import { Hints } from "../Hints.jsx";
-import { Solution } from "../Solution.jsx";
+
 import { usePractice } from "../../hooks/usePractice.js";
 
 export function GCF() {
@@ -23,15 +19,15 @@ export function GCF() {
     correctAnswer,
     setCorrectAnswer,
     feedback,
-    setFeedback,
     feedbackType,
-    setFeedbackType,
     hints,
     setHints,
     hintLevel,
-    setHintLevel,
     showSolution,
     setShowSolution,
+    checkAnswer,
+    showHint,
+    resetPractice
   } = usePractice({
     initialQuestion: "24x^4+36x^2",
     initialAnswer: "12x^2(2x^2+3)",
@@ -101,59 +97,32 @@ export function GCF() {
       </div>,
     ]);
 
-    setHintLevel(0);
+    
 
     const problem = `${formatTerm(numb1, letter, exp1)} ${operator} ${formatTerm(numb2, letter, exp2)}`;
 
     setQuestion(problem);
-    setAnswer("");
-    setFeedback("");
-    setShowSolution(false);
+    resetPractice();
   }
-
-  function checkAnswer() {
-    const result = validateAnswer(answer, correctAnswer, question);
-
-    setFeedback(result.message);
-    setFeedbackType(result.type);
-  }
-
-  function showHint() {
-    if (hintLevel < hints.length) {
-      setHintLevel(hintLevel + 1);
-    }
-  }
-
+  
   return (
-    <div>
-      <h3>Factor the expression by taking out the greatest common factor (GCF).:</h3>
+  <PracticeLayout
+    title="Factor the expression by taking out the greatest common factor (GCF):"
+    question={question}
+    answer={answer}
+    setAnswer={setAnswer}
+    correctAnswer={correctAnswer}
+    feedback={feedback}
+    feedbackType={feedbackType}
+    hints={hints}
+    hintLevel={hintLevel}
+    showSolution={showSolution}
+    setShowSolution={setShowSolution}
+    checkAnswer={checkAnswer}
+    showHint={showHint}
+    generateQuestion={generateQuestion}
+  />
+);
 
-      <div>
-        <MathDisplay formula={question} displayMode={true} />
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            checkAnswer();
-          }}
-        >
-          <div className="mb-3">
-            <label htmlFor="answerInput" className="form-label">
-              Your Answer
-            </label>
 
-            <MathInput value={answer} onChange={setAnswer} />
-          </div>
-          <Feedback feedback={feedback} feedbackType={feedbackType} />
-          <Hints hints={hints} hintLevel={hintLevel} />
-          <Solution showSolution={showSolution} correctAnswer={correctAnswer} />
-          <PracticeControls
-            onNewProblem={generateQuestion}
-            onHint={showHint}
-            onShowAnswer={() => setShowSolution(true)}
-            hintsDisabled={hintLevel >= hints.length}
-          />
-        </form>
-      </div>
-    </div>
-  );
 }
