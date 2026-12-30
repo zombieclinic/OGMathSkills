@@ -4,10 +4,13 @@ import { Practice } from "./pages/Pratice.jsx";
 import { Home } from "./pages/Home.jsx";
 
 function App() {
-
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("theme") || "light",
-  );
+const [theme, setTheme] = useState(
+  () =>
+    localStorage.getItem("theme") ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light"),
+);
   const [currentPage, setCurrentPage] = useState("home");
 
   useEffect(() => {
@@ -18,6 +21,7 @@ function App() {
   return (
     <div className="container-fluid">
       <NavBar
+        theme={theme}
         setTheme={setTheme}
         setCurrentPage={setCurrentPage}
       />
