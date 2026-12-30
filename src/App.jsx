@@ -1,38 +1,29 @@
 import { NavBar } from "./components/Navbar.jsx";
-import { SideBar } from "./components/SideBar.jsx";
-import { PracticeBox } from "./components/PraticeBox.jsx";
 import { useState, useEffect } from "react";
+import { Practice } from "./pages/Pratice.jsx";
+import { Home } from "./pages/Home.jsx";
 
 function App() {
-  const [selectedTopic, setSelectedTopic] = useState(
-    () => localStorage.getItem("selectedTopic") || "",
+
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("theme") || "light",
   );
-  const [theme, setTheme] = useState(() =>
-    localStorage.getItem("theme" || "light"),
-  );
+  const [currentPage, setCurrentPage] = useState("home");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-bs-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  useEffect(() => {
-    localStorage.setItem("selectedTopic", selectedTopic);
-  }, [selectedTopic]);
-
   return (
     <div className="container-fluid">
-      <div>
-        <NavBar setTheme={setTheme} />
-      </div>
-      <div className="row">
-        <div className="col-md-3">
-          <SideBar setSelectedTopic={setSelectedTopic} />
-        </div>
-        <div className="col-md-9">
-          <PracticeBox selectedTopic={selectedTopic} />
-        </div>
-      </div>
+      <NavBar
+        setTheme={setTheme}
+        setCurrentPage={setCurrentPage}
+      />
+
+      {currentPage === "home" && <Home />}
+      {currentPage === "practice" && <Practice />}
     </div>
   );
 }

@@ -1,13 +1,18 @@
-export function NavBar({ setTheme }) {
+export function NavBar({ setTheme, setCurrentPage }) {
   return (
     <nav className="nav bg-success text-white justify-content-end fw-bold border-end p-3 mb-3">
       <a className="navbar-brand text-white fs-4 me-auto" href="#">
         OGMathSkills
       </a>
-      <a className="nav-link text-white active" aria-current="page" href="#">
+      <a
+        className="nav-link text-white active"
+        aria-current="page"
+        href="#"
+        onClick={() => setCurrentPage("home")}
+      >
         Home
       </a>
-      <a className="nav-link text-white" href="#">
+      <a className="nav-link text-white" href="#" onClick={() => setCurrentPage("practice")}>
         Practice
       </a>
       <div className="dropdown">
