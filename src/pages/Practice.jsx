@@ -1,5 +1,5 @@
 import { SideBar } from "../components/SideBar.jsx";
-import { PracticeBox } from "../components/PraticeBox.jsx";
+import { PracticeBox } from "../components/PracticeBox.jsx";
 import { useState, useEffect } from "react";
 
 export function Practice(){

@@ -44,7 +44,7 @@ export function GCF() {
         />
       </div>,
     ],
-  });
+  });Pratice
   // This is the meat and potatos generates a math ?
   function generateQuestion() {
     const gcfOneChance = 20; // Generates the chance of the gcf being 1
@@ -59,7 +59,6 @@ export function GCF() {
       numb1 = randomNumber(1, 100); //random num between 0 1 * 100 rounds down +1
       numb2 = randomNumber(1, 100); //random num between 0 1 * 100 rounds down +1
     } while ((findGCF(numb1, numb2) === 1) !== isGcfOne);
-
     const exp1 = randomNumber(1, 5);
     let exp2;
 
@@ -123,6 +122,6 @@ export function GCF() {
     generateQuestion={generateQuestion}
   />
 );
-
+Pratice
 
 }

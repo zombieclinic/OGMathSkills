@@ -1,16 +1,16 @@
 import { NavBar } from "./components/Navbar.jsx";
 import { useState, useEffect } from "react";
-import { Practice } from "./pages/Pratice.jsx";
+import { Practice } from "./pages/Practice.jsx";
 import { Home } from "./pages/Home.jsx";
 
 function App() {
-const [theme, setTheme] = useState(
-  () =>
-    localStorage.getItem("theme") ||
-    (window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light"),
-);
+  const [theme, setTheme] = useState(
+    () =>
+      localStorage.getItem("theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"),
+  );
   const [currentPage, setCurrentPage] = useState("home");
 
   useEffect(() => {
