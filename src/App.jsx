@@ -22,7 +22,9 @@ function App() {
         setCurrentPage={setCurrentPage}
       />
 
-      {currentPage === "home" && <Home />}
+      {currentPage === "home" && (
+        <Home onStartPractice={() => setCurrentPage("practice")} />
+      )}
       {currentPage === "practice" && <Practice />}
     </div>
   );
